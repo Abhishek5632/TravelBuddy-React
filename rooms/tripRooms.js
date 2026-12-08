@@ -1,10 +1,12 @@
-// Backend routes for group trip rooms (3+ travellers) and live group chat.
+// Group trip rooms (3+ travellers) with live group chat over socket.io.
 // - every endpoint and the socket namespace require a valid login
 // - gender is always read from the database, never trusted from the client
 // - "women only" rooms can only be created / joined / seen by female users
 import express from "express";
 import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
+import { CATEGORIES, MAX_AMOUNT_PAISE, computeBalances, settle, totalsByCategory } from "./expenses.js";
+import { askRoomAI, askBudgetAI, isAIRequest, stripTrigger, isAIConfigured, AI_NAME, AI_SENDER } from "./roomAI.js";
 
 const MIN_MEMBERS = 3, MAX_MEMBERS = 20, MAX_ROOMS_PER_USER = 10, MAX_TEXT = 1000;
 
@@ -12,7 +14,7 @@ const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f
 const isFemale = (u) => String(u?.gender || "").toLowerCase() === "female";
 const oid = (id) => (ObjectId.isValid(id) ? new ObjectId(id) : null);
 
-export const TRIPROOMS_VERSION = "v3: join approval + host remove members";
+export const TRIPROOMS_VERSION = "v5: join approval + remove members + AI assistant + expense splitter";
 let roomsNsp = null;   // set by attachRoomSockets, used to kick removed members
 
 export function createRoomsRouter(deps) {
@@ -41,6 +43,8 @@ export function createRoomsRouter(deps) {
     isMember: r.members.some((m) => m.email === email),
     isOwner: r.createdBy === email,
     full: r.members.length >= r.maxMembers,
+    aiEnabled: !!r.aiEnabled,
+    aiAvailable: isAIConfigured(),
     requestStatus: extra.requestStatus || null,      // pending | rejected | null
     pendingCount: extra.pendingCount || 0            // only filled for the owner
   });
@@ -80,6 +84,7 @@ export function createRoomsRouter(deps) {
       const description = clean(req.body.description, 300), startDate = clean(req.body.startDate, 10);
       const maxMembers = Math.round(Number(req.body.maxMembers) || 8);
       const womenOnly = req.body.womenOnly === true;
+      const aiEnabled = req.body.aiEnabled !== false;   // host choice, on by default
       if (!name || !destination) return res.status(400).json({ success: false, message: "Room name and destination are required." });
       if (startDate && !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return res.status(400).json({ success: false, message: "Invalid date." });
       if (maxMembers < MIN_MEMBERS || maxMembers > MAX_MEMBERS)
@@ -90,7 +95,7 @@ export function createRoomsRouter(deps) {
       if (owned >= MAX_ROOMS_PER_USER) return res.status(429).json({ success: false, message: "Room limit reached." });
 
       const doc = {
-        name, destination, description, startDate, maxMembers, womenOnly,
+        name, destination, description, startDate, maxMembers, womenOnly, aiEnabled,
         createdBy: u.email, createdByName: nameOf(u), createdAt: new Date(),
         members: [{ email: u.email, name: nameOf(u), joinedAt: new Date() }]
       };
@@ -214,6 +219,22 @@ export function createRoomsRouter(deps) {
     }
   });
 
+  // host: turn the AI assistant on / off for this room
+  router.post("/rooms/:id/ai", auth, async (req, res) => {
+    try {
+      const _id = oid(req.params.id);
+      const room = _id && (await C().rooms.findOne({ _id }));
+      if (!room || room.createdBy !== String(req.user.email).toLowerCase())
+        return res.status(403).json({ success: false, message: "Only the room owner can change this." });
+      const enabled = req.body.enabled === true;
+      await C().rooms.updateOne({ _id }, { $set: { aiEnabled: enabled } });
+      if (roomsNsp) roomsNsp.to("room:" + String(_id)).emit("room-ai", { roomId: String(_id), enabled });
+      res.json({ success: true, aiEnabled: enabled });
+    } catch (e) {
+      res.status(500).json({ success: false, message: "Could not update." });
+    }
+  });
+
   router.post("/rooms/:id/leave", auth, async (req, res) => {
     try {
       const _id = oid(req.params.id);
@@ -224,6 +245,7 @@ export function createRoomsRouter(deps) {
         await C().rooms.deleteOne({ _id });
         await C().roomMessages.deleteMany({ roomId: String(_id) });
         await C().roomRequests.deleteMany({ roomId: String(_id) });
+        await C().roomExpenses.deleteMany({ roomId: String(_id) });
       } else if (room && room.createdBy === String(req.user.email).toLowerCase()) {
         // owner left: the longest-standing member becomes the new owner
         await C().rooms.updateOne({ _id }, { $set: { createdBy: room.members[0].email, createdByName: room.members[0].name } });
@@ -247,18 +269,203 @@ export function createRoomsRouter(deps) {
         success: true,
         room: publicRoom(room, email),
         members: room.members.map((m) => ({ name: m.name, email: m.email, owner: m.email === room.createdBy })),
-        messages: msgs.reverse().map((m) => ({ sender: m.sender, name: m.name, text: m.text, time: m.time }))
+        messages: msgs.reverse().map((m) => ({ sender: m.sender, name: m.name, text: m.text, time: m.time, ai: !!m.ai }))
       });
     } catch (e) {
       res.status(500).json({ success: false, message: "Could not load room." });
     }
   });
 
+  // ================= EXPENSES (members only) =================
+  async function memberRoom(req, res) {
+    const _id = oid(req.params.id);
+    const email = String(req.user.email).toLowerCase();
+    const room = _id && (await C().rooms.findOne({ _id }));
+    if (!room || !room.members.some((m) => m.email === email)) {
+      res.status(403).json({ success: false, message: "Join this room to use its expenses." });
+      return null;
+    }
+    return { _id, email, room };
+  }
+  const bump = (id) => roomsNsp && roomsNsp.to("room:" + String(id)).emit("expenses-updated", { roomId: String(id) });
+
+  router.get("/rooms/:id/expenses", auth, async (req, res) => {
+    try {
+      const ctx = await memberRoom(req, res); if (!ctx) return;
+      const { _id, email, room } = ctx;
+      const rows = await C().roomExpenses.find({ roomId: String(_id) }).sort({ createdAt: -1 }).limit(300).toArray();
+      const names = Object.fromEntries(room.members.map((m) => [m.email, m.name]));
+      rows.forEach((x) => { if (!names[x.paidBy]) names[x.paidBy] = x.paidByName || x.paidBy; });
+      const nameOfEmail = (e) => names[e] || e;
+      const expenses = rows.map((x) => ({
+        id: String(x._id), title: x.title, amount: x.amount, category: x.category,
+        paidBy: x.paidBy, paidByName: nameOfEmail(x.paidBy), splitAmong: x.splitAmong,
+        splitNames: x.splitAmong.map(nameOfEmail), createdAt: x.createdAt,
+        canDelete: x.createdBy === email || room.createdBy === email
+      }));
+      const total = rows.reduce((a, x) => a + x.amount, 0);
+      const net = computeBalances(rows);
+      const people = room.members.length;
+      res.json({
+        success: true,
+        room: { name: room.name, destination: room.destination, startDate: room.startDate, budgetPerPerson: room.budgetPerPerson || 0,
+                aiEnabled: !!room.aiEnabled, aiAvailable: isAIConfigured(), isOwner: room.createdBy === email, memberCount: people },
+        categories: CATEGORIES,
+        members: room.members.map((m) => ({ email: m.email, name: m.name })),
+        expenses,
+        totals: { total, perPerson: people ? Math.round(total / people) : 0, byCategory: totalsByCategory(rows) },
+        balances: Object.entries(net).map(([e, v]) => ({ email: e, name: nameOfEmail(e), net: v })),
+        settlements: settle(net).map((t) => ({ ...t, fromName: nameOfEmail(t.from), toName: nameOfEmail(t.to) }))
+      });
+    } catch (e) {
+      console.error("❌ expenses list:", e.message);
+      res.status(500).json({ success: false, message: "Could not load expenses." });
+    }
+  });
+
+  router.post("/rooms/:id/expenses", auth, async (req, res) => {
+    try {
+      const ctx = await memberRoom(req, res); if (!ctx) return;
+      const { _id, email, room } = ctx;
+      const title = clean(req.body.title, 60);
+      const amount = Math.round(Number(req.body.amount) * 100);
+      const category = CATEGORIES.includes(req.body.category) ? req.body.category : "Other";
+      if (!title) return res.status(400).json({ success: false, message: "Please enter what the expense was for." });
+      if (!Number.isFinite(amount) || amount < 100 || amount > MAX_AMOUNT_PAISE)
+        return res.status(400).json({ success: false, message: "Amount must be between ₹1 and ₹1,00,00,000." });
+      const memberEmails = room.members.map((m) => m.email);
+      const paidBy = req.body.paidBy ? String(req.body.paidBy).toLowerCase() : email;
+      if (!memberEmails.includes(paidBy)) return res.status(400).json({ success: false, message: "The payer must be a room member." });
+      let splitAmong = Array.isArray(req.body.splitAmong) ? req.body.splitAmong.map((e) => String(e).toLowerCase()) : memberEmails;
+      splitAmong = [...new Set(splitAmong)];
+      if (!splitAmong.length || splitAmong.some((e) => !memberEmails.includes(e)))
+        return res.status(400).json({ success: false, message: "Choose who shares this expense (room members only)." });
+      if ((await C().roomExpenses.countDocuments({ roomId: String(_id) })) >= 300)
+        return res.status(429).json({ success: false, message: "This room reached the 300 expenses limit." });
+      const payer = room.members.find((m) => m.email === paidBy);
+      const r = await C().roomExpenses.insertOne({
+        roomId: String(_id), title, amount, category, paidBy, paidByName: payer.name, splitAmong,
+        createdBy: email, createdAt: new Date()
+      });
+      bump(_id);
+      res.json({ success: true, id: String(r.insertedId) });
+    } catch (e) {
+      console.error("❌ expense add:", e.message);
+      res.status(500).json({ success: false, message: "Could not add expense." });
+    }
+  });
+
+  router.delete("/rooms/:id/expenses/:expId", auth, async (req, res) => {
+    try {
+      const ctx = await memberRoom(req, res); if (!ctx) return;
+      const { _id, email, room } = ctx;
+      const xid = oid(req.params.expId);
+      const x = xid && (await C().roomExpenses.findOne({ _id: xid, roomId: String(_id) }));
+      if (!x) return res.status(404).json({ success: false, message: "Expense not found." });
+      if (x.createdBy !== email && room.createdBy !== email)
+        return res.status(403).json({ success: false, message: "Only who added it, or the host, can delete this." });
+      await C().roomExpenses.deleteOne({ _id: xid });
+      bump(_id);
+      res.json({ success: true });
+    } catch (e) {
+      res.status(500).json({ success: false, message: "Could not delete expense." });
+    }
+  });
+
+  // host: optional budget per person (0 clears it)
+  router.post("/rooms/:id/budget", auth, async (req, res) => {
+    try {
+      const ctx = await memberRoom(req, res); if (!ctx) return;
+      if (ctx.room.createdBy !== ctx.email) return res.status(403).json({ success: false, message: "Only the host can set the budget." });
+      const v = Math.round(Number(req.body.budgetPerPerson) || 0);
+      if (v < 0 || v > 10_000_000) return res.status(400).json({ success: false, message: "Invalid budget." });
+      await C().rooms.updateOne({ _id: ctx._id }, { $set: { budgetPerPerson: v } });
+      bump(ctx._id);
+      res.json({ success: true, budgetPerPerson: v });
+    } catch (e) {
+      res.status(500).json({ success: false, message: "Could not save budget." });
+    }
+  });
+
+  // AI budget advice - only if the host left the AI assistant ON
+  router.post("/rooms/:id/expenses/advice", auth, async (req, res) => {
+    try {
+      const ctx = await memberRoom(req, res); if (!ctx) return;
+      const { _id, email, room } = ctx;
+      if (!room.aiEnabled) return res.status(403).json({ success: false, message: "The host turned the AI assistant off for this room." });
+      if (!isAIConfigured()) return res.status(503).json({ success: false, message: "AI is not set up on the server yet." });
+      const roomKey = String(_id);
+      if (aiBusy.has(roomKey)) return res.status(429).json({ success: false, message: "The AI is already answering. Please wait a moment." });
+      if (!allow(aiUserLog, email, 60_000, 4) || !allow(aiRoomLog, roomKey, 3_600_000, 40))
+        return res.status(429).json({ success: false, message: "Too many AI requests right now. Try again in a minute." });
+      aiBusy.add(roomKey);
+      try {
+        const rows = await C().roomExpenses.find({ roomId: roomKey }).sort({ createdAt: -1 }).limit(300).toArray();
+        const names = Object.fromEntries(room.members.map((m) => [m.email, m.name]));
+        const net = computeBalances(rows);
+        const rupees = (p) => Math.round(p / 100);
+        const total = rows.reduce((a, x) => a + x.amount, 0);
+        const summary = {
+          totalSpent: rupees(total), perPersonSoFar: rupees(room.members.length ? total / room.members.length : 0),
+          byCategory: Object.fromEntries(Object.entries(totalsByCategory(rows)).map(([k, v]) => [k, rupees(v)])),
+          expensesCount: rows.length,
+          budgetLeftForGroup: room.budgetPerPerson ? room.budgetPerPerson * room.members.length - rupees(total) : null,
+          whoIsOwed: Object.entries(net).filter(([, v]) => v > 0).map(([e, v]) => ({ name: names[e] || e, rupees: rupees(v) }))
+        };
+        const advice = await askBudgetAI({ room, summary });
+        res.json({ success: true, advice });
+      } finally { aiBusy.delete(roomKey); }
+    } catch (e) {
+      console.error("❌ budget AI:", e.status || "", e.message);
+      res.status(502).json({ success: false, message: "The AI could not answer right now. Please try again." });
+    }
+  });
+
   return router;
 }
 
+
+// ---- AI assistant (per-room and per-user limits keep the free API quota safe) ----
+const aiBusy = new Set();
+const aiRoomLog = new Map();   // roomId -> [timestamps]
+const aiUserLog = new Map();   // email  -> [timestamps]
+function allow(map, key, windowMs, max) {
+  const now = Date.now();
+  const arr = (map.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= max) { map.set(key, arr); return false; }
+  arr.push(now); map.set(key, arr); return true;
+}
+
+async function handleAI(socket, room, member, msg) {
+  const roomId = String(room._id);
+  const notice = (text) => socket.emit("room-notice", { roomId, text });
+  if (!room.aiEnabled) return notice("The AI assistant is turned off for this room by the host.");
+  if (!isAIConfigured()) return notice("The AI assistant is not set up on the server yet.");
+  if (aiBusy.has(roomId)) return notice("The AI is already answering. Please wait a moment.");
+  if (!allow(aiUserLog, member.email, 60_000, 4) || !allow(aiRoomLog, roomId, 3_600_000, 40))
+    return notice("Too many AI questions right now. Please try again in a minute.");
+  aiBusy.add(roomId);
+  const nsp = socket.nsp;
+  try {
+    nsp.to("room:" + roomId).emit("ai-typing", { roomId, on: true });
+    const recent = await deps2.getCollections().roomMessages.find({ roomId }).sort({ time: -1 }).limit(16).toArray();
+    const reply = await askRoomAI({ room, recent: recent.reverse(), askerName: member.name, question: stripTrigger(msg) });
+    const doc = { roomId, sender: AI_SENDER, name: AI_NAME, text: reply, time: new Date(), ai: true };
+    await deps2.getCollections().roomMessages.insertOne(doc);
+    nsp.to("room:" + roomId).emit("room-message", { roomId, sender: doc.sender, name: doc.name, text: doc.text, time: doc.time, ai: true });
+  } catch (e) {
+    console.error("❌ room AI:", e.status || "", e.message);
+    notice("The AI could not answer right now. Please try again.");
+  } finally {
+    aiBusy.delete(roomId);
+    nsp.to("room:" + roomId).emit("ai-typing", { roomId, on: false });
+  }
+}
+let deps2 = null;
+
 // socket.io namespace /rooms, authenticated with the same JWT + session as the REST API
 export function attachRoomSockets(io, deps) {
+  deps2 = deps;
   console.log("✅ Trip rooms loaded —", TRIPROOMS_VERSION);
   const C = () => deps.getCollections();
   const nsp = io.of("/rooms");
@@ -297,13 +504,16 @@ export function attachRoomSockets(io, deps) {
         if (!msg || stamps.length >= 6) return ack && ack({ ok: false, error: msg ? "slow down" : "empty" });
         stamps.push(now);
         const _id = oid(roomId);
-        const room = _id && (await C().rooms.findOne({ _id }, { projection: { members: 1 } }));
+        const room = _id && (await C().rooms.findOne({ _id }));
         const member = room && room.members.find((m) => m.email === socket.data.email);
         if (!member) return ack && ack({ ok: false, error: "not a member" });
         const doc = { roomId: String(_id), sender: member.email, name: member.name, text: msg, time: new Date() };
         await C().roomMessages.insertOne(doc);
         nsp.to("room:" + roomId).emit("room-message", { roomId, sender: doc.sender, name: doc.name, text: doc.text, time: doc.time });
         ack && ack({ ok: true });
+
+        // "@ai ..." -> the assistant answers in the group, if the host allowed it
+        if (isAIRequest(msg)) handleAI(socket, room, member, msg);
       } catch (e) { ack && ack({ ok: false, error: "failed" }); }
     });
   });

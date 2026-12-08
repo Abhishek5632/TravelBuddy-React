@@ -35,6 +35,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 #msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .m{max-width:78%;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);word-wrap:break-word;white-space:pre-wrap}
 .m.me{align-self:flex-end;background:#00BFA6;color:#fff}
+.m.ai{background:#eef6ff;border:1px solid #c9defa;max-width:88%}.m.ai b{color:#1a5fb4}.m.note{align-self:center;background:#fff8e1;color:#7a5200;font-size:.85rem;max-width:90%}.m.note b,.m.note i{display:none}
+.aibar{display:none;gap:6px;flex-wrap:wrap;padding:6px 12px;background:#f1f8ff;border-top:1px solid #dbe9f9;align-items:center;font-size:.8rem;color:#1a5fb4}.aibar button{border:1px solid #9ec1f0;background:#fff;color:#1a5fb4;border-radius:99px;padding:4px 10px;font-size:.78rem;cursor:pointer}
+#typing{display:none;padding:2px 16px;font-size:.8rem;color:#1a5fb4}
 .m b{display:block;font-size:.75rem;color:#00796b;margin-bottom:2px}.m.me b{display:none}
 .m i{display:block;font-size:.68rem;opacity:.65;font-style:normal;margin-top:3px}
 .send{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #e3eeee}
@@ -48,12 +51,14 @@ aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font
 <body>
 <div class="top">
   <div><h2 id="title">Trip room</h2><small id="info"></small></div>
-  <div style="display:flex;gap:8px"><button class="btn mem" id="memBtn">👥 Members</button><button class="btn ghost" id="leaveBtn">Leave</button><a class="btn mem" href="trip-Rooms.html">All rooms</a></div>
+  <div style="display:flex;gap:8px"><a class="btn mem" id="expBtn" href="#">💸 Expenses</a><button class="btn mem" id="aiBtn" style="display:none"></button><button class="btn mem" id="memBtn">👥 Members</button><button class="btn ghost" id="leaveBtn">Leave</button><a class="btn mem" href="trip-rooms.html">All rooms</a></div>
 </div>
 <div id="status">Reconnecting…</div>
 <div class="main">
   <div class="chat">
     <div id="msgs"></div>
+    <div id="typing">🤖 TravelBuddy AI is thinking…</div>
+    <div class="aibar" id="aibar"><span>🤖 Ask the AI:</span><button data-q="@ai Suggest a day-by-day plan for our trip">Plan days</button><button data-q="@ai How should we split the budget? Give a rough estimate">Budget</button><button data-q="@ai Best places to eat and stay there?">Food &amp; stay</button><button data-q="@ai What should we pack and any safety tips?">Pack &amp; safety</button><button data-q="@ai ">Ask anything…</button></div>
     <form class="send" id="f"><input id="txt" maxlength="1000" autocomplete="off" placeholder="Message the group…"><button class="btn">Send</button></form>
   </div>
   <aside id="side"><div id="reqBox" style="display:none"><h4>Join requests</h4><div id="reqs"></div><hr style="margin:10px 0;border:0;border-top:1px solid #e3eeee"></div><h4>Members</h4><div id="members"></div></aside>
@@ -69,7 +74,7 @@ aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font
 
   function add(m) {
     const d = document.createElement("div");
-    d.className = "m" + (m.sender === me ? " me" : "");
+    d.className = "m" + (m.sender === me ? " me" : "") + (m.ai ? " ai" : "") + (m.notice ? " note" : "");
     d.innerHTML = "<b>" + esc(m.name) + "</b>" + esc(m.text) + "<i>" + new Date(m.time).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }) + "</i>";
     const box = $("msgs"); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
     box.appendChild(d); if (atEnd || m.sender === me) box.scrollTop = box.scrollHeight;
@@ -77,7 +82,7 @@ aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font
 
   const r = await fetch("/api/rooms/" + encodeURIComponent(roomId), { headers: { Authorization: "Bearer " + token } });
   const d = await r.json().catch(() => ({}));
-  if (!d.success) { alert(d.message || "Cannot open this room"); location.href = "trip-Rooms.html"; return; }
+  if (!d.success) { alert(d.message || "Cannot open this room"); location.href = "trip-rooms.html"; return; }
   $("title").textContent = d.room.name + (d.room.womenOnly ? "  🌸 Women only" : "");
   $("info").textContent = "📍 " + d.room.destination + (d.room.startDate ? " · " + d.room.startDate : "") + " · " + d.room.memberCount + "/" + d.room.maxMembers + " travellers";
   $("members").innerHTML = d.members.map((m) => '<div class="rq"><span>' + esc(m.name) + (m.owner ? " ⭐" : "") + "</span>" +
@@ -89,10 +94,27 @@ aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font
     const out = await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/members/remove", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) }).then(async (x) => { const j = await x.json().catch(() => ({})); j._status = x.status; return j; }).catch(() => ({ _status: 0 }));
     if (out.success) location.reload();
     else {
-      alert(out.message || (out._status === 404 ? "The server is out of date. Restart TravelBuddy and try again." : "Could not remove (error " + out._status + ")"));
+      alert(out.message || (out._status === 404 ? "The server does not have the remove feature yet — replace rooms/tripRooms.js and server.js, then restart the server." : "Could not remove (error " + out._status + ")"));
       e.target.disabled = false;
     }
   });
+  // ---- AI assistant (host can switch it on / off) ----
+  let aiOn = !!d.room.aiEnabled;
+  function paintAI() {
+    $("aibar").style.display = aiOn && d.room.aiAvailable ? "flex" : "none";
+    const b = $("aiBtn");
+    if (d.room.isOwner) { b.style.display = ""; b.textContent = aiOn ? "🤖 AI: On" : "🤖 AI: Off"; b.title = "Click to turn the AI assistant " + (aiOn ? "off" : "on") + " for this room"; }
+    $("txt").placeholder = aiOn ? "Message the group… (start with @ai to ask the AI)" : "Message the group…";
+  }
+  $("expBtn").href = "expenses.html?id=" + encodeURIComponent(roomId);
+  paintAI();
+  $("aiBtn").onclick = async () => {
+    const out = await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/ai", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ enabled: !aiOn }) }).then((x) => x.json()).catch(() => ({}));
+    if (out.success) { aiOn = out.aiEnabled; paintAI(); } else alert(out.message || "Could not change the AI setting");
+  };
+  $("aibar").addEventListener("click", (e) => { const q = e.target.dataset && e.target.dataset.q; if (q == null) return; $("txt").value = q; $("txt").focus(); if (q.length > 4) $("f").requestSubmit(); });
+  const note = (text) => add({ sender: "", name: "", text, time: Date.now(), notice: true });
+  if (aiOn && !d.room.aiAvailable) note("AI helper is on for this room, but the server has no AI key set yet.");
   d.messages.forEach(add); $("msgs").scrollTop = $("msgs").scrollHeight;
   if (d.room.memberCount < 3) add({ sender: "", name: "TravelBuddy", text: "Share this room with friends — trip rooms work best with 3 or more travellers.", time: Date.now() });
 
@@ -120,7 +142,10 @@ aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font
   socket.on("connect", () => { $("status").style.display = "none"; open(); });
   socket.on("disconnect", () => { $("status").style.display = "block"; });
   socket.on("connect_error", () => { $("status").textContent = "Cannot connect (please login again)"; $("status").style.display = "block"; });
-  socket.on("removed", () => { alert("You were removed from this room by the host."); location.href = "trip-Rooms.html"; });
+  socket.on("removed", () => { alert("You were removed from this room by the host."); location.href = "trip-rooms.html"; });
+  socket.on("room-ai", (x) => { if (x.roomId !== roomId) return; aiOn = x.enabled; paintAI(); note(aiOn ? "The host turned the AI assistant ON. Start a message with @ai to ask it." : "The host turned the AI assistant OFF."); });
+  socket.on("ai-typing", (x) => { if (x.roomId === roomId) $("typing").style.display = x.on ? "block" : "none"; });
+  socket.on("room-notice", (x) => { if (x.roomId === roomId) note(x.text); });
   socket.on("room-message", (m) => { if (m.roomId === roomId) add(m); });
 
   $("f").onsubmit = (e) => {
@@ -133,7 +158,7 @@ aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font
   $("leaveBtn").onclick = async () => {
     if (!confirm("Leave this room?")) return;
     await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/leave", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
-    location.href = "trip-Rooms.html";
+    location.href = "trip-rooms.html";
   };
 })();
 </script>

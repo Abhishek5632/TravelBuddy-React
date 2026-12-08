@@ -15,7 +15,7 @@ import crypto from "crypto";
 import compression from "compression";
 import rateLimit from "express-rate-limit";
 import { generateTripPlan, PlannerError } from "./ai/tripPlanner.js";
-import { createRoomsRouter, attachRoomSockets } from "./tripRooms.js";
+import { createRoomsRouter, attachRoomSockets } from "./rooms/tripRooms.js";
 import { createSafetyRouter, startCheckinWorker } from "./safety/liveShare.js";
 
 
@@ -159,6 +159,7 @@ let liveSharesCollection;
 let tripRoomsCollection;
 let roomMessagesCollection;
 let roomRequestsCollection;
+let roomExpensesCollection;
 
 
 // =====================================================
@@ -186,6 +187,8 @@ async function connectDB() {
     tripRoomsCollection = db.collection("tripRooms");
     roomMessagesCollection = db.collection("roomMessages");
     roomRequestsCollection = db.collection("roomRequests");
+    roomExpensesCollection = db.collection("roomExpenses");
+    await roomExpensesCollection.createIndex({ roomId: 1, createdAt: -1 });
     await roomRequestsCollection.createIndex({ roomId: 1, email: 1 }, { unique: true });
     await tripRoomsCollection.createIndex({ "members.email": 1 });
     await tripRoomsCollection.createIndex({ createdAt: -1 });
@@ -3479,6 +3482,7 @@ const roomsDeps = {
     rooms: tripRoomsCollection,
     roomMessages: roomMessagesCollection,
     roomRequests: roomRequestsCollection,
+    roomExpenses: roomExpensesCollection,
     users: usersCollection,
     sessions: sessionsCollection
   }),
@@ -3646,6 +3650,7 @@ const pages = [
 
   "trip-planner",
   "trip-rooms",
+  "expenses",
   "room",
 
   "companion-profile",

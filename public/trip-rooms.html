@@ -5,9 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trip Rooms | TravelBuddy</title>
 <script src="navbar.js" defer></script>
+<style id="navbar-theme">
+        .tbn{background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0)!important;box-shadow:0 6px 25px rgba(0,0,0,.15)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important}
+        .tbn-logo{color:#fff!important;font-size:1.9rem!important}
+        .tbn-link,.tbn-me,.tbn-login{color:#fff!important}
+        .tbn-link:hover,.tbn-item.open>.tbn-link{background:none!important;opacity:.85}
+        .tbn-link.active{box-shadow:inset 0 -3px 0 #fff!important}
+        .tbn-ai{background:rgba(255,255,255,.2)!important}
+        .tbn-badge{background:#FDCB6E!important;color:#5d4300!important}
+        .tbn-sos{background:#fff!important;color:#d32f2f!important;border:0!important;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+        .tbn-sos:hover,.tbn-sos.active{background:#d32f2f!important;color:#fff!important}
+        .tbn-signup{background:#fff!important;color:#00897b!important;box-shadow:0 3px 12px rgba(0,0,0,.15)!important}
+        .tbn-me img{border:2px solid #fff!important;width:42px!important;height:42px!important}
+        .tbn-me:hover,.tbn-item.open>.tbn-me{background:none!important}
+        .tbn-dd:hover{background:linear-gradient(135deg,#00BFA6,#FDCB6E)!important;color:#fff!important}
+        .tbn-burger span,.tbn-burger::before,.tbn-burger::after{background:#fff!important}
+        .tbn-drawer{top:72px!important}
+    </style>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f9f9;color:#2D3436;padding-top:76px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f9f9;color:#2D3436;padding-top:72px}
 .wrap{max-width:1050px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:1.8rem;margin-bottom:4px}.sub{color:#636e72;margin-bottom:18px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
@@ -56,6 +73,7 @@ h1{font-size:1.8rem;margin-bottom:4px}.sub{color:#636e72;margin-bottom:18px}
     </div>
     <label>About the trip (optional)</label><textarea id="fDesc" rows="2" maxlength="300" placeholder="Budget, plan, vibe…"></textarea>
     <label class="chk" id="wRow" style="display:none"><input type="checkbox" id="fWomen"> Women only room (only verified women accounts can see and join)</label>
+    <label class="chk"><input type="checkbox" id="fAI" checked> 🤖 Enable AI trip assistant (members can ask it in the chat with @ai — you can turn it off anytime)</label>
     <div style="margin-top:14px"><button class="btn" id="saveBtn">Create room</button> <button class="btn ghost" id="cancelBtn">Cancel</button></div>
   </div>
 
@@ -84,15 +102,17 @@ async function load() {
   $("wRow").style.display = d.canCreateWomenOnly ? "flex" : "none";
   $("grid").innerHTML = d.rooms.length ? d.rooms.map((r) => `
     <div class="card">
-      <div><span class="pill">${r.memberCount}/${r.maxMembers} travellers</span> ${r.womenOnly ? '<span class="pill w">Women only</span>' : ""}</div>
+      <div><span class="pill">${r.memberCount}/${r.maxMembers} travellers</span> ${r.womenOnly ? '<span class="pill w">Women only</span>' : ""} ${r.aiEnabled ? '<span class="pill">🤖 AI helper</span>' : ""}</div>
       <h3>${esc(r.name)}</h3>
       <div class="meta">📍 ${esc(r.destination)}${r.startDate ? " · 🗓 " + esc(r.startDate) : ""}</div>
       ${r.description ? `<div class="meta">${esc(r.description)}</div>` : ""}
       <div class="meta">Created by ${esc(r.createdBy)}</div>
       <div class="row">
-        ${r.isMember ? `<a class="btn" href="Room.html?id=${r.id}">Open chat</a>`
+        ${r.isMember ? `<a class="btn" href="room.html?id=${r.id}">Open chat${r.isOwner && r.pendingCount ? ` · ${r.pendingCount} request${r.pendingCount > 1 ? "s" : ""}` : ""}</a>`
+          : r.requestStatus === "pending" ? `<button class="btn" disabled>⏳ Request sent — waiting</button>`
+          : r.requestStatus === "rejected" ? `<button class="btn" disabled>❌ Request declined</button>`
           : r.full ? `<button class="btn" disabled>Room full</button>`
-          : `<button class="btn" data-join="${r.id}">Join room</button>`}
+          : `<button class="btn" data-join="${r.id}">Request to join</button>`}
       </div>
     </div>`).join("") : '<div class="empty">No rooms yet. Create the first one!</div>';
 }
@@ -102,7 +122,9 @@ document.addEventListener("click", async (e) => {
   if (!id) return;
   e.target.disabled = true;
   const d = await api("/rooms/" + id + "/join", { method: "POST", body: "{}" });
-  if (d.success) location.href = "Room.html?id=" + id; else { say(d.message || "Could not join.", true); e.target.disabled = false; load(); }
+  if (d.success && d.status === "member") location.href = "room.html?id=" + id;
+  else if (d.success) { say("Request sent. The room owner will accept or decline it — check back here for the result."); load(); }
+  else { say(d.message || "Could not send request.", true); load(); }
 });
 $("newBtn").onclick = () => $("form").classList.toggle("show");
 $("cancelBtn").onclick = () => $("form").classList.remove("show");
@@ -110,14 +132,15 @@ $("saveBtn").onclick = async () => {
   $("saveBtn").disabled = true;
   const d = await api("/rooms", { method: "POST", body: JSON.stringify({
     name: $("fName").value, destination: $("fDest").value, startDate: $("fDate").value,
-    maxMembers: Number($("fMax").value), description: $("fDesc").value, womenOnly: $("fWomen").checked }) });
+    maxMembers: Number($("fMax").value), description: $("fDesc").value, womenOnly: $("fWomen").checked, aiEnabled: $("fAI").checked }) });
   $("saveBtn").disabled = false;
-  if (d.success) location.href = "Room.html?id=" + d.room.id; else say(d.message || "Could not create room.", true);
+  if (d.success) location.href = "room.html?id=" + d.room.id; else say(d.message || "Could not create room.", true);
 };
 $("tAll").onclick = () => { mine = false; $("tAll").classList.add("on"); $("tMine").classList.remove("on"); load(); };
 $("tMine").onclick = () => { mine = true; $("tMine").classList.add("on"); $("tAll").classList.remove("on"); load(); };
 let t; $("q").oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
 load();
+setInterval(load, 20000);   // pick up accepted / declined results
 </script>
 </body>
 </html>

@@ -150,7 +150,7 @@ function getClient() {
     const isGptOss = /gpt-oss/i.test(model);
     return {
       name: `${name}:${model}`,
-      async complete({ system, user, maxTokens }) {
+      async complete({ system, user, maxTokens, json = true }) {
         const base = {
           model,
           max_tokens: maxTokens,
@@ -158,11 +158,15 @@ function getClient() {
           ...(isGptOss ? { reasoning_effort: "low" } : {})
         };
         let r;
-        try {
-          r = await oai.chat.completions.create({ ...base, response_format: { type: "json_object" } });
-        } catch (err) {
-          if (err.status !== 400) throw err;       // JSON mode unsupported -> plain call
-          r = await oai.chat.completions.create(base);
+        if (!json) {
+          r = await oai.chat.completions.create(base);       // plain text answer
+        } else {
+          try {
+            r = await oai.chat.completions.create({ ...base, response_format: { type: "json_object" } });
+          } catch (err) {
+            if (err.status !== 400) throw err;       // JSON mode unsupported -> plain call
+            r = await oai.chat.completions.create(base);
+          }
         }
         return r.choices?.[0]?.message?.content || "";
       }
@@ -195,6 +199,14 @@ function getClient() {
     };
   }
   return _client || null;
+}
+
+// Plain-text chat completion (used by the trip-room AI assistant)
+export function isAIConfigured() { return !!getClient(); }
+export async function askText({ system, user, maxTokens = 700 }) {
+  const client = getClient();
+  if (!client) throw new PlannerError("AI is not configured on the server (set GROQ_API_KEY, GEMINI_API_KEY or ANTHROPIC_API_KEY).", 503);
+  return client.complete({ system, user, maxTokens, json: false });
 }
 
 function systemPrompt(grounded) {

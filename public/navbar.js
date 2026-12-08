@@ -14,16 +14,16 @@
   // ------------------------------------------------------------------
   var MENU = [
     { label: "Find Companion", href: "find-companion.html" },
-    { label: "Trip Rooms", href: "trip-Rooms.html", icon: "👥" },
-    { label: "Add Trip", href: "explore.html", mIcon: "🧭" },
-    { label: "AI Planner", href: "trip-planner.html", icon: "✨", badge: "NEW" },
-    { label: "Services", items: [
+    { label: "Trip Rooms", href: "trip-rooms.html" },
+    { label: "AI Planner", href: "trip-planner.html", icon: "✨" },
+    { label: "More", items: [
+      ["🧭", "Add Trip", "explore.html"],
       ["📍", "Local Services", "local-services.html"],
       ["🧑‍🏫", "Local Guides", "guides.html"],
       ["🚕", "Cab Services", "cab.html"],
-      ["🎒", "Essentials & Travel Kit", "esssentials.html"]
-    ]},
-    { label: "Blog", href: "blog.html", mIcon: "📝" }
+      ["🎒", "Essentials & Travel Kit", "esssentials.html"],
+      ["📝", "Blog", "blog.html"]
+    ]}
   ];
 
   var USER_MENU = [
@@ -56,7 +56,7 @@
     ".tbn{position:fixed;top:0;left:0;right:0;height:72px;z-index:10000;font-family:'Poppins',system-ui,sans-serif;background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0);box-shadow:0 6px 25px rgba(0,0,0,.15);animation:tbnGradient 6s infinite alternate ease-in-out}",
     "@keyframes tbnGradient{0%{background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0)}100%{background:linear-gradient(135deg,#00E3A0,#00D2A6,#00BFA6)}}",
     ".tbn a{text-decoration:none}",
-    ".tbn-in{max-width:1250px;height:100%;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:18px}",
+    ".tbn-in{max-width:1500px;height:100%;margin:0 auto;padding:0 28px 0 16px;display:flex;align-items:center;gap:18px}",
     ".tbn-logo{font-weight:700;font-size:1.9rem;color:#fff;white-space:nowrap}",
     ".tbn-links{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}",
     ".tbn-right{display:flex;align-items:center;gap:14px;margin-left:auto}",

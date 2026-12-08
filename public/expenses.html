@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Expenses | TravelBuddy</title>
+<script src="navbar.js" defer></script>
+<style id="navbar-theme">
+        .tbn{background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0)!important;box-shadow:0 6px 25px rgba(0,0,0,.15)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important}
+        .tbn-logo{color:#fff!important;font-size:1.9rem!important}
+        .tbn-link,.tbn-me,.tbn-login{color:#fff!important}
+        .tbn-link:hover,.tbn-item.open>.tbn-link{background:none!important;opacity:.85}
+        .tbn-link.active{box-shadow:inset 0 -3px 0 #fff!important}
+        .tbn-ai{background:rgba(255,255,255,.2)!important}
+        .tbn-badge{background:#FDCB6E!important;color:#5d4300!important}
+        .tbn-sos{background:#fff!important;color:#d32f2f!important;border:0!important;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+        .tbn-sos:hover,.tbn-sos.active{background:#d32f2f!important;color:#fff!important}
+        .tbn-signup{background:#fff!important;color:#00897b!important;box-shadow:0 3px 12px rgba(0,0,0,.15)!important}
+        .tbn-me img{border:2px solid #fff!important;width:42px!important;height:42px!important}
+        .tbn-me:hover,.tbn-item.open>.tbn-me{background:none!important}
+        .tbn-dd:hover{background:linear-gradient(135deg,#00BFA6,#FDCB6E)!important;color:#fff!important}
+        .tbn-burger span,.tbn-burger::before,.tbn-burger::after{background:#fff!important}
+        .tbn-drawer{top:72px!important}
+    </style>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f9f9;color:#2D3436;padding-top:72px}
+.wrap{max-width:1050px;margin:0 auto;padding:18px 16px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:1.5rem}.sub{color:#636e72;font-size:.92rem}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:#00BFA6;color:#fff;font-size:.92rem;text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:#00796b;border:1px solid #00BFA6}.btn:disabled{opacity:.5;cursor:default}
+.btn.ai{background:#1a5fb4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.stat small{color:#636e72;display:block;margin-bottom:4px}.stat b{font-size:1.4rem}.stat b.bad{color:#c62828}.stat b.good{color:#00796b}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.06);margin-bottom:16px}
+.card h3{font-size:1.05rem;margin-bottom:10px}
+label{display:block;font-size:.82rem;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid #cfe3e1;border-radius:10px;font:inherit;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}.who label{display:flex;gap:6px;align-items:center;font-weight:500;margin:0}.who input{width:auto}
+.exp{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef3f3}
+.exp:last-child{border:0}.exp .t{font-weight:600}.exp .m{color:#636e72;font-size:.8rem;margin-top:2px}
+.exp .amt{font-weight:700;white-space:nowrap}.exp button{border:0;background:none;color:#c62828;cursor:pointer;font-size:.8rem;margin-left:8px}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef3f3}.pay:last-child{border:0}
+.pay span.arrow{color:#00796b;font-weight:700}
+.bar{margin:7px 0}.bar .l{display:flex;justify-content:space-between;font-size:.85rem}.bar .b{height:8px;border-radius:6px;background:#e6f2f0;margin-top:3px;overflow:hidden}.bar .b i{display:block;height:100%;background:linear-gradient(90deg,#00BFA6,#00E3A0)}
+.advice{background:#eef6ff;border:1px solid #c9defa;border-radius:12px;padding:12px;margin-top:10px;white-space:pre-wrap;display:none;font-size:.93rem}
+#note{margin:8px 0;font-weight:600}.err{color:#c62828}.empty{color:#636e72;padding:10px 0}
+.bal{display:flex;justify-content:space-between;padding:5px 0;font-size:.92rem}.pos{color:#00796b;font-weight:700}.neg{color:#c62828;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div><h1 id="title">Trip expenses</h1><div class="sub" id="sub"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" id="back" href="trip-rooms.html">&larr; Back to chat</a></div>
+  </div>
+  <div id="note"></div>
+
+  <div class="stats">
+    <div class="stat"><small>Total spent</small><b id="sTotal">₹0</b></div>
+    <div class="stat"><small>Per person (so far)</small><b id="sPer">₹0</b></div>
+    <div class="stat" id="sBudgetBox"><small id="sBudgetLabel">Budget</small><b id="sBudget">—</b></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h3>➕ Add an expense</h3>
+        <form id="f">
+          <label>What was it for?</label><input id="fTitle" maxlength="60" placeholder="e.g. Cab to Manali" required>
+          <div class="two">
+            <div><label>Amount (₹)</label><input id="fAmt" type="number" min="1" step="0.01" placeholder="1200" required></div>
+            <div><label>Category</label><select id="fCat"></select></div>
+          </div>
+          <label>Paid by</label><select id="fPaid"></select>
+          <label>Shared between</label><div class="who" id="fWho"></div>
+          <div style="margin-top:14px"><button class="btn" id="fBtn">Add expense</button></div>
+        </form>
+      </div>
+      <div class="card"><h3>🧾 All expenses</h3><div id="list"></div></div>
+    </div>
+
+    <div>
+      <div class="card"><h3>🤝 Who pays whom</h3><div id="settle"></div>
+        <div id="balances" style="margin-top:10px"></div></div>
+      <div class="card"><h3>📊 Where the money went</h3><div id="cats"></div></div>
+      <div class="card" id="budgetCard" style="display:none"><h3>🎯 Budget per person (host)</h3>
+        <div style="display:flex;gap:8px"><input id="bIn" type="number" min="0" placeholder="e.g. 5000"><button class="btn" id="bBtn" type="button">Save</button></div>
+        <div class="sub" style="margin-top:6px">Leave 0 to remove the budget.</div></div>
+      <div class="card"><h3>🤖 AI budget advice</h3>
+        <div class="sub" id="aiSub">Get saving tips based on your real numbers.</div>
+        <div style="margin-top:10px"><button class="btn ai" id="aiBtn" type="button">Get AI advice</button></div>
+        <div class="advice" id="advice"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const roomId = new URLSearchParams(location.search).get("id") || "";
+  const token = localStorage.getItem("token");
+  if (!token) { alert("Please login first"); location.href = "signin.html"; return; }
+  $("back").href = "room.html?id=" + encodeURIComponent(roomId);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const inr = (p) => "₹" + (p / 100).toLocaleString("en-IN", { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const H = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+  const say = (t, bad) => { $("note").textContent = t || ""; $("note").className = bad ? "err" : ""; };
+  const api = (path, opt = {}) => fetch("/api/rooms/" + encodeURIComponent(roomId) + path, { ...opt, headers: H }).then(async (r) => { const j = await r.json().catch(() => ({})); j._s = r.status; return j; });
+  let D = null, built = false;
+
+  async function load() {
+    const d = await api("/expenses");
+    if (!d.success) {
+      alert(d.message || (d._s === 404 ? "The server does not have the expenses feature yet. Replace rooms/tripRooms.js, rooms/expenses.js and server.js, then restart the server (terminal should print: Trip rooms loaded — v5)." : "Cannot open expenses (error " + d._s + ")"));
+      location.href = "room.html?id=" + encodeURIComponent(roomId); return;
+    }
+    D = d; paint();
+  }
+
+  function buildForm() {
+    $("fCat").innerHTML = D.categories.map((c) => "<option>" + esc(c) + "</option>").join("");
+    $("fPaid").innerHTML = D.members.map((m) => '<option value="' + esc(m.email) + '">' + esc(m.name) + "</option>").join("");
+    try { const me = String(JSON.parse(localStorage.getItem("user") || "{}").email || "").toLowerCase(); if (D.members.some((m) => m.email === me)) $("fPaid").value = me; } catch (e) {}
+    $("fWho").innerHTML = D.members.map((m) => '<label><input type="checkbox" value="' + esc(m.email) + '" checked> ' + esc(m.name) + "</label>").join("");
+    built = true;
+  }
+
+  function paint() {
+    const r = D.room, t = D.totals;
+    $("title").textContent = "💸 " + r.name + " — expenses";
+    $("sub").textContent = "📍 " + r.destination + " · " + r.memberCount + " travellers";
+    $("sTotal").textContent = inr(t.total); $("sPer").textContent = inr(t.perPerson);
+    if (r.budgetPerPerson) {
+      const left = r.budgetPerPerson * 100 * r.memberCount - t.total;
+      $("sBudgetLabel").textContent = left >= 0 ? "Budget left (group)" : "Over budget by";
+      $("sBudget").textContent = inr(Math.abs(left)); $("sBudget").className = left >= 0 ? "good" : "bad";
+    } else { $("sBudgetLabel").textContent = "Budget"; $("sBudget").textContent = "Not set"; $("sBudget").className = ""; }
+    $("budgetCard").style.display = r.isOwner ? "block" : "none";
+    if (r.isOwner && document.activeElement !== $("bIn")) $("bIn").value = r.budgetPerPerson || "";
+    if (!built) buildForm();
+
+    $("list").innerHTML = D.expenses.length ? D.expenses.map((x) => `
+      <div class="exp"><div><div class="t">${esc(x.title)}</div>
+        <div class="m">${esc(x.category)} · paid by ${esc(x.paidByName)} · split ${x.splitAmong.length === D.members.length ? "equally by all" : "between " + x.splitNames.map(esc).join(", ")}</div></div>
+        <div class="amt">${inr(x.amount)}${x.canDelete ? `<button data-del="${esc(x.id)}">Delete</button>` : ""}</div></div>`).join("")
+      : '<div class="empty">No expenses yet. Add the first one!</div>';
+
+    $("settle").innerHTML = D.settlements.length ? D.settlements.map((s) =>
+      `<div class="pay"><span><b>${esc(s.fromName)}</b> <span class="arrow">→</span> <b>${esc(s.toName)}</b></span><b>${inr(s.amount)}</b></div>`).join("")
+      : '<div class="empty">' + (D.expenses.length ? "Everyone is settled up 🎉" : "Nothing to settle yet.") + "</div>";
+    $("balances").innerHTML = D.balances.filter((b) => b.net !== 0).map((b) =>
+      `<div class="bal"><span>${esc(b.name)}</span><span class="${b.net > 0 ? "pos" : "neg"}">${b.net > 0 ? "gets back " : "owes "}${inr(Math.abs(b.net))}</span></div>`).join("");
+
+    const max = Math.max(1, ...Object.values(t.byCategory));
+    $("cats").innerHTML = Object.entries(t.byCategory).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+      `<div class="bar"><div class="l"><span>${esc(k)}</span><span>${inr(v)}</span></div><div class="b"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join("") || '<div class="empty">Nothing yet.</div>';
+
+    const aiOn = r.aiEnabled && r.aiAvailable;
+    $("aiBtn").disabled = !aiOn;
+    $("aiSub").textContent = !r.aiEnabled ? "The host turned the AI assistant off for this room." : !r.aiAvailable ? "AI is not set up on the server yet." : "Get saving tips based on your real numbers.";
+  }
+
+  $("f").onsubmit = async (e) => {
+    e.preventDefault();
+    const who = [...$("fWho").querySelectorAll("input:checked")].map((i) => i.value);
+    if (!who.length) return say("Choose at least one person to share this expense.", true);
+    $("fBtn").disabled = true;
+    const d = await api("/expenses", { method: "POST", body: JSON.stringify({ title: $("fTitle").value, amount: $("fAmt").value, category: $("fCat").value, paidBy: $("fPaid").value, splitAmong: who }) });
+    $("fBtn").disabled = false;
+    if (d.success) { $("fTitle").value = ""; $("fAmt").value = ""; say(""); load(); } else say(d.message || "Could not add expense.", true);
+  };
+  $("list").addEventListener("click", async (e) => {
+    const id = e.target.dataset && e.target.dataset.del; if (!id) return;
+    if (!confirm("Delete this expense?")) return;
+    const d = await api("/expenses/" + encodeURIComponent(id), { method: "DELETE" });
+    if (d.success) load(); else say(d.message || "Could not delete.", true);
+  });
+  $("bBtn").onclick = async () => {
+    const d = await api("/budget", { method: "POST", body: JSON.stringify({ budgetPerPerson: Number($("bIn").value) || 0 }) });
+    if (d.success) { say("Budget saved."); load(); } else say(d.message || "Could not save budget.", true);
+  };
+  $("aiBtn").onclick = async () => {
+    $("aiBtn").disabled = true; $("aiBtn").textContent = "Thinking…"; $("advice").style.display = "none";
+    const d = await api("/expenses/advice", { method: "POST", body: "{}" });
+    $("aiBtn").textContent = "Get AI advice"; paint();
+    $("advice").style.display = "block"; $("advice").textContent = d.success ? d.advice : (d.message || "Could not get advice.");
+  };
+
+  await load();
+  const socket = io("/rooms", { auth: { token } });
+  socket.on("connect", () => socket.emit("open-room", roomId, () => {}));
+  socket.on("expenses-updated", (x) => { if (x.roomId === roomId) load(); });
+})();
+</script>
+</body>
+</html>
