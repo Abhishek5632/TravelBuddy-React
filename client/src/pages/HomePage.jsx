@@ -34,24 +34,40 @@ const EXAMPLE_ROOMS = [
   },
 ];
 
+// Approximate cost per person (checked Dec 2026). Not live prices.
 const DESTINATIONS = [
-  { name: "Rishikesh", price: "₹1,500-₹3,000", min: 1000, max: 3000, img: "https://picsum.photos/seed/rishikesh/400/300" },
-  { name: "Hampi", price: "₹2,200-₹3,000", min: 2000, max: 3000, img: "https://picsum.photos/seed/hampi/400/300" },
-  { name: "Jaipur", price: "₹3,500-₹5,500", min: 3000, max: 6000, img: "https://picsum.photos/seed/jaipur/400/300" },
-  { name: "Varanasi", price: "₹3,000-₹6,000", min: 3000, max: 6000, img: "https://picsum.photos/seed/varanasi/400/300" },
-  { name: "Goa", price: "₹6,000-₹9,000", min: 6000, max: 9000, img: "https://picsum.photos/seed/goa/400/300" },
-  { name: "Kasol", price: "₹6,500-₹9,000", min: 6000, max: 9000, img: "https://picsum.photos/seed/kasol/400/300" },
-  { name: "Manali", price: "₹9,000-₹12,000", min: 9000, max: 12000, img: "https://picsum.photos/seed/manali/400/300" },
-  { name: "Leh-Ladakh", price: "₹12,000-₹15,000", min: 12000, max: 15000, img: "https://picsum.photos/seed/ladakh/400/300" },
-  { name: "Sikkim", price: "₹15,000-₹18,000", min: 15000, max: 18000, img: "https://picsum.photos/seed/sikkim/400/300" },
-  { name: "Bali", price: "₹18,000-₹21,000", min: 18000, max: 21000, img: "https://picsum.photos/seed/bali/400/300" },
-  { name: "Dubai", price: "₹21,000-₹24,000", min: 21000, max: 24000, img: "https://picsum.photos/seed/dubai/400/300" },
-  { name: "Thailand", price: "₹25,000-₹30,000", min: 24000, max: 30000, img: "https://picsum.photos/seed/thailand/400/300" },
-  { name: "Lakshadweep", price: "₹30,000-₹45,000", min: 30000, max: 50000, img: "https://picsum.photos/seed/lakshadweep/400/300" },
-  { name: "Kashmir Luxury", price: "₹32,000-₹48,000", min: 30000, max: 50000, img: "https://picsum.photos/seed/kashmir/400/300" },
-  { name: "Maldives", price: "₹35,000-₹50,000", min: 35000, max: 50000, img: "https://picsum.photos/seed/maldives/400/300" },
-  { name: "Australia", price: "₹47,000-₹50,000", min: 40000, max: 50000, img: "https://picsum.photos/seed/australia/400/300" },
+  { name: "Rishikesh", min: 4500, max: 7000, note: "3 days · travel from Delhi included", img: "/destinations/rishikesh.jpg" },
+  { name: "Hampi", min: 5000, max: 9000, note: "3 days · rough estimate", img: "/destinations/hampi.jpg" },
+  { name: "Jaipur", min: 5000, max: 10000, note: "3 days · rough estimate", img: "/destinations/jaipur.jpg" },
+  { name: "Varanasi", min: 6000, max: 10000, note: "3 days · rough estimate", img: "/destinations/varanasi.jpg" },
+  { name: "Goa", min: 7000, max: 14000, note: "3 days · travel to Goa extra", img: "/destinations/goa.jpg" },
+  { name: "Kasol", min: 7000, max: 12000, note: "4 days · rough estimate", img: "/destinations/kasol.jpg" },
+  { name: "Manali", min: 12000, max: 18000, note: "3-4 days · mid-range", img: "/destinations/manali.jpg" },
+  { name: "Sikkim", min: 15000, max: 24000, note: "7 days · shared room", img: "/destinations/sikkim.jpg" },
+  { name: "Leh-Ladakh", min: 18000, max: 25000, note: "5-7 days · flights extra", img: "/destinations/leh-ladakh.jpg" },
+  { name: "Lakshadweep", min: 40000, max: 60000, note: "4-5 days · from Kochi", img: "/destinations/lakshadweep.jpg" },
+  { name: "Dubai", min: 47000, max: 78000, note: "4 nights · budget trip", img: "/destinations/dubai.jpg" },
+  { name: "Thailand", min: 50000, max: 75000, note: "Flights included", img: "/destinations/thailand.jpg" },
+  { name: "Bali", min: 50000, max: 95000, note: "Flights included", img: "/destinations/bali.jpg" },
+  { name: "Maldives", min: 60000, max: 70000, note: "5 nights · flights included", img: "/destinations/maldives.jpg" },
+  { name: "Kashmir Luxury", min: 70000, max: 105000, note: "5 days · luxury stay", img: "/destinations/kashmir.jpg" },
+  { name: "Australia", min: 150000, max: 250000, note: "7 days · flights included", img: "/destinations/australia.jpg" },
 ];
+
+// low budgets ke liye chhote steps, bade budgets ke liye bade steps
+const BUDGET_STEPS = [
+  5000, 6000, 7000, 8000, 10000, 12000, 15000, 18000, 20000, 25000, 30000,
+  40000, 47000, 50000, 60000, 70000, 80000, 100000, 125000, 150000, 200000,
+];
+
+// jab tak photo nahi daali, tab tak ye teal box dikhega
+const PHOTO_FALLBACK =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#00897b"/></svg>'
+  );
+
+const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 const HOW_IT_WORKS = [
   {
@@ -76,20 +92,20 @@ const HOW_IT_WORKS = [
 
 const SAFETY_FEATURES = [
   {
-    title: "Verified Profiles",
-    description: "All users go through our verification process with ID and phone number",
+    title: "Block & Report",
+    description: "Report anyone who makes you feel unsafe",
     icon: "fa-shield-halved",
     variant: "coral",
   },
   {
-    title: "Zone Alerts",
-    description: "Real-time alerts about unsafe areas and travel warnings",
+    title: "Live Location & SOS",
+    description: "Share your location with people you trust",
     icon: "fa-triangle-exclamation",
     variant: "coral",
   },
   {
-    title: "Secure Chat",
-    description: "End-to-end encrypted chat with your travel companions",
+    title: "Connections-only Chat",
+    description: "Only people you have accepted can message you",
     icon: "fa-lock",
     variant: "coral",
   },
@@ -100,7 +116,7 @@ const TESTIMONIALS = [
     name: "Kavya",
     handle: "@kavya_wanderlust",
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&h=60&fit=crop&crop=face",
-    quote: "Met my roommate on TravelBunk! Now we're planning our Europe backpacking trip together 🎒✈️",
+    quote: "Met my roommate on TravelBuddy! Now we're planning our Europe backpacking trip together 🎒✈️",
     likes: 234,
     comments: 45,
   },
@@ -108,7 +124,7 @@ const TESTIMONIALS = [
     name: "Rohit",
     handle: "@rohit_explores",
     avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=60&h=60&fit=crop&crop=face",
-    quote: "Budget Goa trip with strangers turned friends ❤️ TravelBunk made it happen! Already planning the next one",
+    quote: "Budget Goa trip with strangers turned friends ❤️ TravelBuddy made it happen! Already planning the next one",
     likes: 189,
     comments: 32,
   },
@@ -123,7 +139,7 @@ const TESTIMONIALS = [
 ];
 
 export default function HomePage() {
-  const [budget, setBudget] = useState(3000);
+  const [budget, setBudget] = useState(10000);
   const [companions, setCompanions] = useState([]);
   const [loadingCompanions, setLoadingCompanions] = useState(true);
   const [rooms, setRooms] = useState([]);
@@ -192,6 +208,22 @@ useEffect(() => {
     };
   }, []);
 
+  // scroll karne par sections upar aate hain
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }),
+      { threshold: 0.05 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   const displayRooms = rooms.length > 0 ? rooms : EXAMPLE_ROOMS;
 
   return (
@@ -205,7 +237,7 @@ useEffect(() => {
               Travel Together.
             </h1>
             <p className="home-hero-subtitle">
-              Find your travel tribe, plan trips, and make memories — with TravelBunk.
+              Find your travel tribe, plan trips, and make memories — with TravelBuddy.
             </p>
             <div className="home-hero-actions">
               <Link to="/find-companion" className="home-btn home-btn-primary">
@@ -220,7 +252,7 @@ useEffect(() => {
           <div className="home-floating-icons" aria-hidden="true">
             <i className="fas fa-plane" />
             <i className="fas fa-map" />
-            <i className="fas fa-backpack" />
+            <i className="fas fa-suitcase-rolling" />
             <i className="fas fa-camera" />
           </div>
         </div>
@@ -228,7 +260,7 @@ useEffect(() => {
 
       {/* How It Works */}
       <section className="home-section">
-        <div className="home-container">
+        <div className="home-container reveal">
           <h2 className="home-section-title">How It Works</h2>
           <div className="home-grid-3">
             {HOW_IT_WORKS.map((item) => (
@@ -248,7 +280,7 @@ useEffect(() => {
 
     {/* AI Trip Planner Promo */}
       <section className="home-promo" id="ai-planner">
-        <div className="home-container">
+        <div className="home-container reveal">
           <div className="home-promo-card home-promo-ai">
             <div>
               <h2>✨ Plan your trip with AI — in your budget</h2>
@@ -275,7 +307,7 @@ useEffect(() => {
 
       {/* Featured Companions */}
       <section id="find-companion" className="home-section">
-        <div className="home-container">
+        <div className="home-container reveal">
           <h2 className="home-section-title">Meet Your Next Travel Buddy</h2>
           <div className="home-grid-3" aria-live="polite">
             {loadingCompanions ? (
@@ -332,7 +364,7 @@ useEffect(() => {
 
       {/* Group Trip Rooms */}
       <section id="trip-rooms" className="home-section home-section-alt">
-        <div className="home-container">
+        <div className="home-container reveal">
           <h2 className="home-section-title">Group Trip Rooms</h2>
           <p className="home-section-subtitle">
             Plan trips with 3+ travellers in a shared room — chat together, ask
@@ -406,7 +438,7 @@ useEffect(() => {
 
       {/* Local Services */}
       <section id="local-collab" className="home-section home-section-alt">
-        <div className="home-container">
+        <div className="home-container reveal">
           <h2 className="home-section-title">Available Services</h2>
           <p className="home-section-subtitle">
             Support and connect with trusted local service providers.
@@ -437,47 +469,65 @@ useEffect(() => {
 
       {/* Explore by Budget */}
       <section className="home-section home-section-alt">
-        <div className="home-container">
+        <div className="home-container reveal">
           <h2 className="home-section-title">Where can you go with your budget?</h2>
+
+          <p className="home-section-subtitle">
+            Approximate cost per person. Real prices change with season, city and
+            booking date.
+          </p>
 
           <div className="home-budget-slider">
             <input
               type="range"
-              min={1000}
-              max={50000}
-              step={500}
-              value={budget}
-              onChange={(e) => setBudget(Number(e.target.value))}
+              min={0}
+              max={BUDGET_STEPS.length - 1}
+              step={1}
+              value={BUDGET_STEPS.indexOf(budget)}
+              onChange={(e) => setBudget(BUDGET_STEPS[Number(e.target.value)])}
+              aria-label="Budget per person"
+              aria-valuetext={rupees(budget)}
               className="home-slider"
             />
             <div className="home-budget-display">
               <span>₹</span>
-              <span>{budget.toLocaleString()}</span>
+              <span>{budget.toLocaleString("en-IN")}</span>
             </div>
           </div>
+<div className="home-destinations-grid">
+  {DESTINATIONS.filter((d) => budget >= d.min)
+    .reverse()
+    .slice(0, 6)
+    .map((d) => (
+      <div className="home-dest-card" key={d.name}>
+        <img
+          src={d.img}
+          alt={d.name}
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = PHOTO_FALLBACK;
+          }}
+        />
+        <div className="home-dest-info">
+          <h3>{d.name}</h3>
+          <p className="home-price">
+            {rupees(d.min)} - {rupees(d.max)}
+          </p>
+          <small>{d.note}</small>
+        </div>
+      </div>
+    ))}
+</div>
 
-          <div className="home-destinations-grid">
-            {DESTINATIONS.filter((d) => budget >= d.min).map((d) => (
-              <div className="home-dest-card" key={d.name}>
-                <img src={d.img} alt={d.name} />
-                <div className="home-dest-info">
-                  <h3>{d.name}</h3>
-                  <p className="home-price">{d.price}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+
         </div>
       </section>
 
       {/* Testimonials */}
       <section className="home-section">
-        <div className="home-container">
-          <h2 className="home-section-title">What Our Travel Tribe Says</h2>
-          <div className="home-rating-banner">
-            <span className="home-stars">★★★★★</span>
-            <span>4.8⭐ from 5,000+ users</span>
-          </div>
+        <div className="home-container reveal">
+          <h2 className="home-section-title">Sample Traveller Stories</h2>
+          <p className="home-section-subtitle">Examples of how travellers could use TravelBuddy.</p>
           <div className="home-grid-3">
             {TESTIMONIALS.map((t) => (
               <div className="home-card home-testimonial" key={t.handle}>
@@ -489,10 +539,6 @@ useEffect(() => {
                   </div>
                 </div>
                 <p>{t.quote}</p>
-                <div className="home-social-stats">
-                  <span><i className="fas fa-heart" /> {t.likes}</span>
-                  <span><i className="fas fa-comment" /> {t.comments}</span>
-                </div>
               </div>
             ))}
           </div>
@@ -501,7 +547,7 @@ useEffect(() => {
 
       {/* Safety */}
       <section className="home-section home-section-alt">
-        <div className="home-container">
+        <div className="home-container reveal">
           <h2 className="home-section-title">Your Safety is Our Priority</h2>
           <div className="home-grid-3">
             {SAFETY_FEATURES.map((item) => (
@@ -539,7 +585,7 @@ useEffect(() => {
 
       {/* App CTA */}
       <section className="home-app-cta">
-        <div className="home-container home-cta-content">
+        <div className="home-container home-cta-content reveal">
           <div className="home-cta-text">
             <h2 className="home-section-title home-white">
               🌎 Take <span>TravelBuddy</span> Everywhere

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { io } from "socket.io-client";
 
-import Footer from "../components/Footer";
 import "../styles/Room.css";
 
 const BASE_URL =
@@ -32,7 +32,7 @@ function isEmailLike(value = "") {
 }
 
 function isAiSender(msg, rawSenderStr = "", senderEmail = "") {
-  if (msg?.isAi || msg?.fromAi || msg?.role === "assistant") return true;
+  if (msg?.ai || msg?.isAi || msg?.fromAi || msg?.role === "assistant") return true;
   const combined = `${rawSenderStr} ${senderEmail} ${msg?.senderName || ""}`.toLowerCase();
   return (
     combined.includes("ai@travelbuddy") ||
@@ -154,7 +154,7 @@ function resolveSenderMeta(msg, currentUser, memberMaps) {
       (currentUserHandle && msgHandles.includes(currentUserHandle))
   );
 
-  const myProfileName = extractName(currentUser) || "Abhishek Dixit";
+  const myProfileName = extractName(currentUser) || currentUser?.firstName || "You";
   if (isSelf) {
     return { senderName: myProfileName, senderId, isAi: false, isSelf: true };
   }
@@ -224,12 +224,16 @@ export default function RoomPage() {
 
   const [room, setRoom] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [currentUser, setCurrentUser] = useState(() => readStoredUser());
+  const [currentUser] = useState(() => readStoredUser());
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
+  const [notice, setNotice] = useState("");
+  const [aiTyping, setAiTyping] = useState(false);
+
+  const socketRef = useRef(null);
   const messagesEndRef = useRef(null);
   const memberMaps = useMemo(() => buildMemberMaps(room), [room]);
 
@@ -239,27 +243,6 @@ export default function RoomPage() {
   useEffect(() => {
     document.title = `${roomTitle} | TravelBuddy`;
   }, [roomTitle]);
-
-  useEffect(() => {
-    const token = readToken();
-    if (!token) return;
-
-    const controller = new AbortController();
-    fetch(`${BASE_URL}/api/auth/me`, {
-      signal: controller.signal,
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        const profile = data?.user || data;
-        if (profile && (profile.name || profile._id || profile.id)) {
-          setCurrentUser((prev) => ({ ...(prev || {}), ...profile }));
-        }
-      })
-      .catch(() => {});
-
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     if (!roomId) {
@@ -285,7 +268,7 @@ export default function RoomPage() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const loadedRoom = data.room || data;
-        setRoom(loadedRoom);
+        setRoom({ ...loadedRoom, members: data.members || [] });
         setMessages(
           Array.isArray(data.messages)
             ? data.messages
@@ -306,40 +289,54 @@ export default function RoomPage() {
     return () => controller.abort();
   }, [roomId]);
 
+  // live chat: server messages Socket.IO se bhejta aur leta hai
+  useEffect(() => {
+    if (!roomId) return;
+    const socket = io(`${BASE_URL}/rooms`, { auth: { token: readToken() } });
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      setError("");
+      socket.emit("open-room", roomId, (a) => {
+        if (!a?.ok) setError("Could not open the live chat.");
+      });
+    });
+    socket.on("connect_error", () => setError("Cannot connect to chat. Please log in again."));
+    socket.on("room-message", (m) => {
+      if (m.roomId === roomId) setMessages((prev) => [...prev, m]);
+    });
+    socket.on("ai-typing", (x) => {
+      if (x.roomId === roomId) setAiTyping(x.on);
+    });
+    socket.on("room-notice", (x) => {
+      if (x.roomId === roomId) setNotice(x.text);
+    });
+
+    return () => socket.disconnect();
+  }, [roomId]);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
 
-  async function handleSend(e) {
+  function handleSend(e) {
     e.preventDefault();
     const text = draft.trim();
-    if (!text || !roomId || sending) return;
-
-    const token = readToken();
-    setSending(true);
-    setDraft("");
-
-    try {
-      const res = await fetch(
-        `${BASE_URL}/api/rooms/${encodeURIComponent(roomId)}/messages`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ text }),
-        }
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const created = await res.json();
-      setMessages((prev) => [...prev, created.message || created]);
-    } catch {
-      setError("Failed to send message.");
-      setDraft(text);
-    } finally {
-      setSending(false);
+    const socket = socketRef.current;
+    if (!text || sending) return;
+    if (!socket?.connected) {
+      setError("Chat is not connected. Please wait a moment.");
+      return;
     }
+
+    setSending(true);
+    setNotice("");
+    setError("");
+    socket.timeout(8000).emit("send", { roomId, text }, (timeoutError, a) => {
+      setSending(false);
+      if (timeoutError || !a?.ok) setError("Message not sent.");
+      else setDraft("");
+    });
   }
 
   return (
@@ -405,6 +402,8 @@ export default function RoomPage() {
                   );
                 })
               )}
+              {aiTyping && <p className="room-empty">🤖 AI is typing…</p>}
+              {notice && <p className="room-empty">{notice}</p>}
               <div ref={messagesEndRef} />
             </section>
 
