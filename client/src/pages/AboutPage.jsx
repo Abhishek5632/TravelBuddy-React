@@ -31,22 +31,7 @@ const DEVELOPER = {
 };
 
 export default function AboutPage() {
-  const [user, setUser] = useState(null);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("user");
-      if (saved) setUser(JSON.parse(saved));
-    } catch {
-      setUser(null);
-    }
-  }, []);
-
-  function handleLogout() {
-    localStorage.removeItem("user");
-    setUser(null);
-    window.location.href = "index.html";
-  }
 
   return (
     <>
