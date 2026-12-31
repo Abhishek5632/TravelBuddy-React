@@ -1,0 +1,247 @@
+.fc-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.fc-search-box {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  max-width: 860px;
+  margin: -35px auto 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.fc-search-box label {
+  font-weight: 500;
+  color: #2d3436;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fc-search-box input[type="date"],
+.fc-search-box input[type="text"] {
+  padding: 10px 15px;
+  border: 1.8px solid #d5e2e2;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: #2d3436;
+  outline: none;
+  transition: 0.25s;
+}
+
+.fc-search-box input[type="date"]:focus,
+.fc-search-box input[type="text"]:focus {
+  border-color: #00bfa6;
+  box-shadow: 0 0 0 3px rgba(0, 191, 166, 0.16);
+}
+
+.fc-search-box button {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00bfa6, #00d2a6);
+  color: white;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: 0.25s;
+  box-shadow: 0 4px 14px rgba(0, 191, 166, 0.25);
+}
+
+.fc-search-box button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 191, 166, 0.35);
+}
+
+.fc-women-filter {
+  margin-left: auto;
+  font-weight: 600 !important;
+  color: #2d3436;
+  cursor: pointer;
+}
+
+.fc-women-filter input[type="checkbox"] {
+  accent-color: #00bfa6;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.fc-status-message {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #00bfa6;
+  padding: 0 20px;
+}
+
+.fc-results-container {
+  max-width: 1250px;
+  width: 100%;
+  min-height: 300px;
+  margin: 50px auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 42px;
+}
+
+.fc-card {
+  background: white;
+  border-radius: 16px;
+  padding: 66px 18px 24px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  transition: 0.25s;
+}
+
+.fc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.fc-profile-pic {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 4px solid white;
+  object-fit: cover;
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+  background: white;
+}
+
+.fc-card h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #00bfa6;
+  margin-bottom: 6px;
+}
+
+.fc-card p {
+  font-size: 0.92rem;
+  color: #444;
+  margin: 4px 0;
+}
+
+.fc-action-btn {
+  margin-top: 14px;
+  margin-inline: 4px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 2px solid #00bfa6;
+  background: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #00bfa6;
+  cursor: pointer;
+  display: inline-block;
+  text-decoration: none;
+  transition: 0.25s;
+}
+
+.fc-action-btn:hover {
+  background: #00bfa6;
+  color: white;
+}
+
+.fc-skeleton {
+  min-height: 230px;
+  background: linear-gradient(90deg, #fff 25%, #eef3f3 50%, #fff 75%);
+  background-size: 200% 100%;
+  animation: fcShimmer 1.2s infinite;
+}
+
+@keyframes fcShimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+#fc-load-more {
+  display: block;
+  margin: 0 auto 40px;
+  padding: 12px 30px;
+  border: 2px solid #00bfa6;
+  border-radius: 12px;
+  background: #fff;
+  color: #00bfa6;
+  font: 600 1rem "Poppins", sans-serif;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+#fc-load-more:hover:not(:disabled) {
+  background: #00bfa6;
+  color: #fff;
+}
+
+#fc-load-more:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 1024px) {
+  .fc-search-box {
+    max-width: 90%;
+    gap: 12px;
+  }
+
+  .fc-results-container {
+    gap: 32px;
+    padding: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .fc-search-box {
+    flex-direction: column;
+    align-items: stretch;
+    margin: -30px 16px 40px;
+  }
+
+  .fc-women-filter {
+    margin-left: 0;
+    margin-top: 4px;
+  }
+
+  .fc-search-box input,
+  .fc-search-box button {
+    width: 100%;
+  }
+
+  .fc-results-container {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin: 40px auto;
+  }
+
+  .fc-card {
+    padding: 60px 18px 20px;
+  }
+
+  .fc-profile-pic {
+    width: 80px;
+    height: 80px;
+    top: -40px;
+  }
+
+  .fc-action-btn {
+    width: 85%;
+    margin: 8px auto 0;
+    display: block;
+  }
+}

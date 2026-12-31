@@ -1,0 +1,128 @@
+.tb-navbar {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  background: linear-gradient(135deg, #00BFA6, #00D2A6, #00E3A0);
+  padding: 12px 0;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.18);
+  animation: gradientMove 6s infinite alternate ease-in-out;
+}
+
+@keyframes gradientMove {
+  0% { background: linear-gradient(135deg, #00BFA6, #00D2A6, #00E3A0); }
+  100% { background: linear-gradient(135deg, #00E3A0, #00D2A6, #00BFA6); }
+}
+
+.tb-nav-container {
+  max-width: 1250px;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tb-logo {
+  font-size: 2rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.tb-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.tb-links a {
+  color: white;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+.tb-links a:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+.tb-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tb-burger {
+  background: transparent;
+  border: none;
+  font-size: 1.9rem;
+  color: white;
+  cursor: pointer;
+  display: none;
+}
+
+.tb-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  position: relative;
+  color: white;
+}
+
+.tb-profile img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  object-fit: cover;
+}
+
+.tb-dropdown {
+  position: absolute;
+  top: 58px;
+  right: 0;
+  background: white;
+  width: 180px;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 999999;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.tb-dropdown a {
+  display: block;
+  padding: 12px 15px;
+  color: #333;
+  font-weight: 500;
+}
+
+.tb-dropdown a:hover {
+  background: linear-gradient(135deg, #00BFA6, #FDCB6E);
+  color: white;
+}
+
+.tb-mobile-menu {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  width: 100%;
+  padding: 20px 0;
+  gap: 6px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.tb-mobile-menu a {
+  padding: 12px 0;
+  color: #00BFA6;
+  border-bottom: 1px solid #eee;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .tb-links { display: none; }
+  .tb-burger { display: block; }
+}

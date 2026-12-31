@@ -1,0 +1,120 @@
+.tb-profile-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+.tb-profile-card {
+  background: #fff;
+  padding: 40px;
+  border-radius: 25px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.tb-profile-avatar {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 5px solid #00bfa6;
+  object-fit: cover;
+  margin-bottom: 20px;
+}
+
+.tb-divider {
+  margin: 30px 0;
+  border: 0;
+  border-top: 1px solid #e6efef;
+}
+
+.tb-profile-section {
+  margin: 45px 0;
+}
+
+.tb-profile-section h3 {
+  color: #00bfa6;
+  margin-bottom: 15px;
+}
+
+.tb-stats-grid {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.tb-stat-card {
+  flex: 1;
+  min-width: 220px;
+  background: linear-gradient(135deg, #00bfa6, #fdcb6e);
+  padding: 20px;
+  border-radius: 18px;
+  text-align: center;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.tb-stat-card h4 {
+  margin-bottom: 5px;
+}
+
+.tb-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.tb-card {
+  background: #fff;
+  padding: 15px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.tb-card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.tb-view-btn {
+  display: inline-block;
+  padding: 8px 15px;
+  background: #00bfa6;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 8px;
+}
+
+.tb-view-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tb-reject-btn {
+  background: #e74c3c;
+}
+
+.tb-profile-btn {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00bfa6, #fdcb6e);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 10px;
+}
+
+.tb-logout-btn {
+  background: #e74c3c;
+}

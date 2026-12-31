@@ -1,0 +1,287 @@
+.tb-exp-wrap {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 90px 16px 60px;
+  color: #2d3436;
+}
+
+.tb-exp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.tb-exp-head h1 {
+  font-size: 1.5rem;
+}
+
+.tb-exp-sub {
+  color: #636e72;
+  font-size: 0.92rem;
+}
+
+.tb-exp-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #00bfa6;
+  color: #fff;
+  font-size: 0.92rem;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.tb-exp-btn.ghost {
+  background: #fff;
+  color: #00796b;
+  border: 1px solid #00bfa6;
+}
+
+.tb-exp-btn.ai {
+  background: #1a5fb4;
+}
+
+.tb-exp-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tb-exp-note {
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.tb-exp-note.err {
+  color: #c62828;
+}
+
+.tb-exp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tb-exp-stat {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.tb-exp-stat small {
+  color: #636e72;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.tb-exp-stat b {
+  font-size: 1.4rem;
+}
+
+.tb-exp-stat b.bad {
+  color: #c62828;
+}
+
+.tb-exp-stat b.good {
+  color: #00796b;
+}
+
+.tb-exp-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 820px) {
+  .tb-exp-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tb-exp-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.tb-exp-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+}
+
+.tb-exp-card label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.tb-exp-card input,
+.tb-exp-card select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cfe3e1;
+  border-radius: 10px;
+  font: inherit;
+  background: #fff;
+}
+
+.tb-exp-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tb-exp-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 4px;
+}
+
+.tb-exp-who label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 500;
+  margin: 0;
+}
+
+.tb-exp-who input {
+  width: auto;
+}
+
+.tb-exp-submit-row {
+  margin-top: 14px;
+}
+
+.tb-exp-budget-row {
+  display: flex;
+  gap: 8px;
+}
+
+.tb-exp-budget-hint {
+  margin-top: 6px;
+}
+
+.tb-exp-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef3f3;
+}
+
+.tb-exp-item:last-child {
+  border: 0;
+}
+
+.tb-exp-item-title {
+  font-weight: 600;
+}
+
+.tb-exp-item-meta {
+  color: #636e72;
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.tb-exp-amt {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tb-exp-amt button {
+  border: 0;
+  background: none;
+  color: #c62828;
+  cursor: pointer;
+  font-size: 0.8rem;
+  margin-left: 8px;
+}
+
+.tb-exp-pay {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid #eef3f3;
+}
+
+.tb-exp-pay:last-child {
+  border: 0;
+}
+
+.tb-exp-pay .arrow {
+  color: #00796b;
+  font-weight: 700;
+}
+
+.tb-exp-balances {
+  margin-top: 10px;
+}
+
+.tb-exp-bal {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 0.92rem;
+}
+
+.tb-exp-bal .pos {
+  color: #00796b;
+  font-weight: 700;
+}
+
+.tb-exp-bal .neg {
+  color: #c62828;
+  font-weight: 700;
+}
+
+.tb-exp-bar {
+  margin: 7px 0;
+}
+
+.tb-exp-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.tb-exp-bar-track {
+  height: 8px;
+  border-radius: 6px;
+  background: #e6f2f0;
+  margin-top: 3px;
+  overflow: hidden;
+}
+
+.tb-exp-bar-track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #00bfa6, #00e3a0);
+}
+
+.tb-exp-advice {
+  background: #eef6ff;
+  border: 1px solid #c9defa;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  font-size: 0.93rem;
+}
+
+.tb-exp-empty {
+  color: #636e72;
+  padding: 10px 0;
+}

@@ -1,0 +1,63 @@
+.guides-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+.guides-heading {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #2d3436;
+}
+
+.guides-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 25px;
+  margin-top: 40px;
+}
+
+.guides-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.guides-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.guides-card img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  height: 200px;
+  object-fit: cover;
+}
+
+.guides-card h3 {
+  color: #00bfa6;
+  margin-bottom: 10px;
+  font-size: 1.3rem;
+}
+
+.guides-btn {
+  display: inline-block;
+  padding: 10px 30px;
+  background: #00bfa6;
+  color: #fff;
+  border-radius: 30px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.3s ease;
+  margin-bottom: 10px;
+}
+
+.guides-btn:hover {
+  background: #01967f;
+}

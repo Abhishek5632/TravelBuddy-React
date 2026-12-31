@@ -1,0 +1,8 @@
+.page-content{max-width:1200px;margin:auto;padding:60px 20px;}
+
+/* Reuses AdventureGuide.css grid/search/card layout; add city-specific tweaks here */
+.ag-no-results i {
+  font-size: 2rem;
+  color: #00bfa6;
+  margin-bottom: 8px;
+}

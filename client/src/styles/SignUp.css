@@ -1,0 +1,276 @@
+.tb-signup-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 96px 16px 40px;
+  background: linear-gradient(135deg, #00bfa6, #fdcb6e);
+  overflow-x: hidden;
+}
+
+.tb-auth-container {
+  position: relative;
+  width: 90%;
+  height: 600px;
+  max-width: 950px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+  display: flex;
+  overflow: hidden;
+  transition: 0.8s ease-in-out;
+}
+
+.tb-auth-panel {
+  flex: 0.4;
+  background: linear-gradient(135deg, #00bfa6, #2ecc71);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 150px 0 0 100px;
+  padding: 40px 30px;
+}
+
+.tb-auth-panel h2 {
+  font-size: 1.8rem;
+  margin-bottom: 15px;
+}
+
+.tb-auth-panel p {
+  font-size: 1rem;
+  margin-bottom: 25px;
+}
+
+.tb-auth-panel a {
+  display: inline-block;
+  border: 2px solid #fff;
+  padding: 10px 25px;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.tb-auth-panel a:hover {
+  background: #fff;
+  color: #00bfa6;
+}
+
+.tb-auth-box {
+  flex: 0.6;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 35px 45px;
+  text-align: center;
+  overflow-y: auto;
+  max-height: 600px;
+  scroll-behavior: smooth;
+}
+
+.tb-auth-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tb-auth-box::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+.tb-auth-box h1 {
+  font-size: 2rem;
+  color: #00bfa6;
+  margin-bottom: 10px;
+}
+
+.tb-auth-box p {
+  color: #555;
+  font-weight: 500;
+  margin-bottom: 25px;
+}
+
+.tb-auth-box form {
+  width: 100%;
+  max-width: 500px;
+}
+
+.tb-form-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.tb-form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.tb-form-group label {
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: #333;
+}
+
+.tb-form-group input,
+.tb-form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+  transition: 0.3s;
+}
+
+.tb-form-group input:focus,
+.tb-form-group select:focus {
+  border-color: #00bfa6;
+  box-shadow: 0 0 6px #00bfa64d;
+}
+
+.tb-profile-upload {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.tb-photo-preview {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 3px solid #00bfa6;
+  overflow: hidden;
+  margin: 10px auto;
+  background: #eee;
+}
+
+.tb-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#profilePhoto {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #333;
+  cursor: pointer;
+}
+
+.tb-btn-full {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00bfa6, #fdcb6e);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-top: 10px;
+}
+
+.tb-btn-full:hover:not(:disabled) {
+  transform: scale(1.03);
+  box-shadow: 0 4px 15px rgba(0, 191, 166, 0.3);
+}
+
+.tb-btn-full:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.tb-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #333;
+  flex-wrap: wrap;
+}
+
+.tb-checkbox-group input {
+  width: auto;
+}
+
+.tb-checkbox-group a {
+  color: #00bfa6;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.tb-checkbox-group a:hover {
+  text-decoration: underline;
+}
+
+.tb-plane {
+  position: absolute;
+  font-size: 2.5rem;
+  top: 45%;
+  right: 8%;
+  opacity: 0;
+  transition: 1s ease-in-out;
+  pointer-events: none;
+}
+
+.tb-plane.fly-left {
+  transform: translateX(-650px);
+  opacity: 1;
+}
+
+@media (max-width: 1024px) {
+  .tb-auth-container {
+    flex-direction: column;
+    width: 95%;
+    height: auto;
+  }
+
+  .tb-auth-panel {
+    border-radius: 0;
+    width: 100%;
+    flex: none;
+    padding: 30px 20px;
+  }
+
+  .tb-auth-box {
+    width: 100%;
+    padding: 25px;
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .tb-auth-box h1 {
+    font-size: 1.6rem;
+  }
+
+  .tb-form-row {
+    flex-direction: column;
+  }
+
+  .tb-auth-panel h2 {
+    font-size: 1.5rem;
+  }
+
+  .tb-auth-panel p {
+    font-size: 0.9rem;
+  }
+
+  .tb-btn-full {
+    font-size: 1rem;
+    padding: 12px;
+  }
+
+  .tb-plane {
+    display: none;
+  }
+}

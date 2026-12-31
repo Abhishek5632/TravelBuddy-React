@@ -1,0 +1,60 @@
+.tb-essentials-content {
+  max-width: 1200px;
+  margin: auto;
+  padding: 80px 20px;
+}
+
+.tb-essentials-heading {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 1.2rem;
+  color: #2d3436;
+}
+
+.tb-essentials-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 25px;
+  margin-top: 35px;
+}
+
+.tb-essentials-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.tb-essentials-card img {
+  width: 100%;
+  border-radius: 12px;
+  height: auto;
+}
+
+.tb-essentials-card h3 {
+  margin: 15px 0;
+  color: #00bfa6;
+}
+
+.tb-essentials-card p {
+  color: #555;
+  font-size: 0.95rem;
+}
+
+.tb-essentials-btn {
+  display: inline-block;
+  background: #00bfa6;
+  color: #fff;
+  padding: 10px 30px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+  margin-bottom: 15px;
+}
+
+.tb-essentials-btn:hover {
+  background: #019e8e;
+  transform: translateY(-3px);
+}

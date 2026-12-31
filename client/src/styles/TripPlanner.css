@@ -1,0 +1,303 @@
+.tp-wrap {
+  max-width: 1100px;
+  margin: 28px auto 60px;
+  padding: 0 16px;
+}
+
+.tp-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  margin-bottom: 22px;
+}
+
+.tp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.tp-card label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.tp-card input,
+.tp-card select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d9e2e2;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.tp-card input:focus,
+.tp-card select:focus {
+  outline: 2px solid #00bfa6;
+  border-color: transparent;
+}
+
+.tp-interests-label {
+  margin-top: 16px;
+}
+
+.tp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.tp-chip input {
+  display: none;
+}
+
+.tp-chip span {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid #d9e2e2;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.tp-chip input:checked + span {
+  background: #00bfa6;
+  border-color: #00bfa6;
+  color: #fff;
+}
+
+.tp-submit-row {
+  margin-top: 20px;
+}
+
+.tp-btn {
+  background: #00bfa6;
+  color: #fff;
+  border: 0;
+  padding: 12px 26px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tp-btn:hover {
+  background: #009e8c;
+}
+
+.tp-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tp-btn.ghost {
+  background: #fff;
+  color: #00bfa6;
+  border: 1px solid #00bfa6;
+}
+
+.tp-error {
+  background: #ffe9e9;
+  color: #b00020;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.tp-warn {
+  background: #fff6dd;
+  color: #8a6100;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.tp-bar {
+  height: 14px;
+  background: #e6efef;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.tp-bar > div {
+  height: 100%;
+  background: #00bfa6;
+  transition: width 0.4s;
+}
+
+.tp-bar.over > div {
+  background: #e5484d;
+}
+
+.tp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.9rem;
+}
+
+.tp-stats b {
+  font-size: 1.1rem;
+}
+
+.tp-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+}
+
+.tp-tab {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid #d9e2e2;
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  font: inherit;
+}
+
+.tp-tab.active {
+  background: #2d3436;
+  color: #fff;
+  border-color: #2d3436;
+}
+
+.tp-day-heading {
+  margin-bottom: 6px;
+}
+
+.tp-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eef3f3;
+}
+
+.tp-item:last-child {
+  border-bottom: 0;
+}
+
+.tp-time {
+  min-width: 56px;
+  font-weight: 600;
+  color: #00897b;
+}
+
+.tp-badge {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #e0f7f3;
+  color: #00796b;
+  margin-left: 6px;
+  text-transform: capitalize;
+}
+
+.tp-badge.food {
+  background: #fff1d6;
+  color: #9a6200;
+}
+
+.tp-badge.stay {
+  background: #e8e6ff;
+  color: #4a3fb5;
+}
+
+.tp-badge.transport {
+  background: #eee;
+  color: #555;
+}
+
+.tp-cost {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tp-note {
+  font-size: 0.85rem;
+  color: #636e72;
+}
+
+.tp-mt-sm {
+  margin-top: 6px;
+}
+
+.tp-mt-lg {
+  margin-top: 18px;
+}
+
+.tp-unv {
+  font-size: 0.72rem;
+  color: #b36b00;
+}
+
+.tp-map {
+  height: 300px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.tp-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+.tp-section-heading {
+  margin-bottom: 8px;
+}
+
+.tp-tips {
+  padding-left: 20px;
+}
+
+.tp-refine-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tp-refine-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.tp-saved {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eef3f3;
+  font-size: 0.9rem;
+}
+
+.tp-saved-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.tp-saved button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: #00897b;
+  font: inherit;
+}
+
+.tp-saved button.del {
+  color: #b00020;
+}
+
+.tp-spin {
+  text-align: center;
+  padding: 30px;
+  color: #636e72;
+}

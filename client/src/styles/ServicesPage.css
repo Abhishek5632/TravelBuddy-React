@@ -1,0 +1,68 @@
+.tb-services-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+.tb-services-heading {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #2d3436;
+}
+
+.tb-services-grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  margin-top: 40px;
+}
+
+.tb-service-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: 0.3s;
+}
+
+.tb-service-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.tb-service-card img {
+  width: 100%;
+  border-radius: 12px;
+  height: 200px;
+  object-fit: cover;
+  margin-bottom: 15px;
+}
+
+.tb-service-card h3 {
+  color: #00bfa6;
+  margin-bottom: 10px;
+  font-size: 1.3rem;
+}
+
+.tb-service-card p {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.tb-service-btn {
+  display: inline-block;
+  background: #00bfa6;
+  color: #fff;
+  padding: 10px 25px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.tb-service-btn:hover {
+  background: #01967f;
+}

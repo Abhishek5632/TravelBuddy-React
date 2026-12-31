@@ -2191,9 +2191,11 @@ app.post(
 
       }
 
-      const isConnected =
-        Array.isArray(currentUser.connections) &&
-        currentUser.connections.includes(to);
+    const isConnected =
+  Array.isArray(currentUser.connections) &&
+  currentUser.connections.some(
+    (email) => String(email || "").trim().toLowerCase() === to
+  );
 
       if (!isConnected) {
 
