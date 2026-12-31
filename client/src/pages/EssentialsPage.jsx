@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/Essentials.css";
 
 const ESSENTIALS_SERVICES = [

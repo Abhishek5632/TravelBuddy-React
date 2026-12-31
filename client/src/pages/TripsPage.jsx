@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/Trips.css";
 
 const TRAVEL_IMAGES = [

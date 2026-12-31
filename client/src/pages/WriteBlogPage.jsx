@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/Blogs.css";
 
 function toBase64(file) {

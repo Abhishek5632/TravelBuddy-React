@@ -1,9 +1,7 @@
-import { useState, useEffect } from "react";
-import Navbar from "../components/Navbar";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/AboutPage.css";
 
-import Footer from "../components/footer";
+import Footer from "../components/Footer";
 
 
 const FEATURES = [
@@ -29,7 +27,7 @@ const DEVELOPER = {
   name: "Abhishek Dixit",
   role: "Full Stack Developer",
   bio: "Passionate B.Tech IT student focused on Web Development, DSA, and building innovative projects.",
-  photo: "./photos 6.49.47 PM/WhatsApp Image 2025-11-03 at 22.46.31.jpeg",
+  photo: "/photos 6.49.47 PM/WhatsApp Image 2025-11-03 at 22.46.31.jpeg",
 };
 
 export default function AboutPage() {
@@ -52,8 +50,7 @@ export default function AboutPage() {
 
   return (
     <>
-      <Navbar user={user} onLogout={handleLogout} />
-
+      
       <PageHero
         title="About TravelBuddy"
         subtitle="Connecting travelers, creating memories, making every trip meaningful."

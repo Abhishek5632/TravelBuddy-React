@@ -1,5 +1,5 @@
 import { useState } from "react";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/Contact.css";
 
 const CONTACT_INFO = [

@@ -8,7 +8,7 @@ import BudgetCard from "./components/BudgetCard";
 import DayPlan from "./components/DayPlan";
 import Tips from "./components/Tips";
 import SavedPlans from "./components/SavedPlans";
-import Footer from "./components/footer";
+import Footer from "./components/Footer";
 import AboutPage from "./pages/AboutPage";
 import { api } from "./services/api";
 import CompanionProfilePage from "./pages/CompanionProfilePage";
@@ -140,13 +140,10 @@ function App() {
     <BrowserRouter>
   <ScrollToTop />
   <Navbar />
-  <Routes>
-    ...
-  </Routes>
+  
 
 
-
-      <Navbar />
+     
             <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />

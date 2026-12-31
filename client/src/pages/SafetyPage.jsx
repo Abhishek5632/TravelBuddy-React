@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/Safety.css";
 
 const STORAGE_CONTACTS_KEY = "tb_safety_contacts";

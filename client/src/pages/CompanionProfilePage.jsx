@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/CompanionProfile.css";
 
 const DEFAULT_IMG = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";

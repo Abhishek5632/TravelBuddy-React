@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/footer";
-import "../styles/room.css";
+
+import Footer from "../components/Footer";
+import "../styles/Room.css";
 
 const BASE_URL =
   import.meta.env.VITE_API_URL ||
@@ -344,7 +344,7 @@ export default function RoomPage() {
 
   return (
     <div className="room-page">
-      <Navbar />
+  
 
       <main className="room-shell">
         {loading ? (

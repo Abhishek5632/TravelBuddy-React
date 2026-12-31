@@ -1,4 +1,4 @@
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/FindUsers.css";
 
 export default function FindUsersPage(){

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import GuideCard from "../components/GuideCard";
 import "../styles/AdventureGuide.css";
 

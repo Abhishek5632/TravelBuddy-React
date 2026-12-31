@@ -1,4 +1,4 @@
-import PageHero from "../components/pagehero";
+import PageHero from "../components/PageHero";
 import "../styles/BookCab.css";
 
 export default function BookCabPage(){
